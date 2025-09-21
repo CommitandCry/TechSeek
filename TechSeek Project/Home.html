@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TechSeek</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="sidebar-container">
+  <div class="all-button" id="allBtn">
+  <span class="hamburger-icon">&#9776;</span>
+</div>
+
+
+  <nav class="sidebar" id="categorySidebar">
+    <h3>Categories</h3>
+    <ul>
+      <li onclick="showMessage('Phones')">Phones</li>
+      <li onclick="showMessage('Laptops')">Laptops</li>
+      <li onclick="showMessage('Tablets')">Tablets</li>
+      <li onclick="showMessage('Compare')">Compare</li>
+    </ul>
+  </nav>
+</div>
+    <div class="logo-section">
+      <img src="logo.jpg" alt="TechSeek Logo" class="logo">
+      <h1>TECHSEEK</h1>
+    </div>
+    <button class="exit-btn" onclick="exitApp()">Exit</button>
+  </header>
+  <!-- 
+  <nav class="navbar">
+    <div class="menu-button" onclick="toggleMenu('phones')">Phones</div>
+    <div class="submenu" id="phones">
+      <div onclick="showMessage('Gaming Phones')">Gaming</div>
+      <div onclick="showMessage('Camera Phones')">Camera</div>
+      <div onclick="showMessage('Balanced Phones')">Balanced</div>
+    </div>
+
+    <div class="menu-button" onclick="toggleMenu('laptops')">Laptops</div>
+    <div class="submenu" id="laptops">
+      <div onclick="showMessage('Gaming Laptops')">Gaming</div>
+      <div onclick="showMessage('Office Laptops')">Office/Student</div>
+      <div onclick="showMessage('Professional Laptops')">Professional</div>
+    </div>
+
+    <div class="menu-button" onclick="toggleMenu('tablets')">Tablets</div>
+    <div class="submenu" id="tablets">
+      <div onclick="showMessage('Tablet Selection')">Browse Tablets</div>
+    </div>
+
+    <div class="menu-button" onclick="toggleMenu('compare')">Compare</div>
+    <div class="submenu" id="compare">
+      <div onclick="showMessage('Compare Phones')">Phone</div>
+      <div onclick="showMessage('Compare Laptops')">Laptop</div>
+      <div onclick="showMessage('Compare Tablets')">Tablet</div>
+    </div>
+  </nav> -->
+  <!-- All Button + Sidebar -->
+<!-- Fixed 20px Left Margin Panel -->
+<div class="left-margin-panel"></div>
+
+
+  <main>
+    <section class="category-panel">
+      <h2>Popular Phones</h2>
+      <div class="product-grid" id="phone-list"></div>
+    </section>
+
+    <section class="category-panel">
+      <h2>Popular Laptops</h2>
+      <div class="product-grid" id="laptop-list"></div>
+    </section>
+
+    <section class="category-panel">
+      <h2>Popular Tablets</h2>
+      <div class="product-grid" id="tablet-list"></div>
+    </section>
+    
+    <section class="category-panel">
+      <h2>Popular Tablets</h2>
+      <div class="product-grid" id="tablet-list"></div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

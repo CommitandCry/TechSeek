@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechSeek - Product Comparison</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            line-height: 1.6;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background: linear-gradient(135deg, #ec8305, #fe7f2d);
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #000;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .exit-btn {
+            background: #b43f3f;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+
+        .exit-btn:hover {
+            background: #8b2f2f;
+        }
+
+        /* Navigation Icons */
+        .nav-icons {
+            background: white;
+            padding: 1rem 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .icons-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            padding: 0 2rem;
+        }
+
+        .nav-button {
+            background: #f8f9fa;
+            border: 2px solid #ec8305;
+            color: #ec8305;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            position: relative;
+            min-width: 120px;
+        }
+
+        .nav-button:hover {
+            background: #ec8305;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(236, 131, 5, 0.3);
+        }
+
+        /* Dropdown Menu */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: white;
+            min-width: 120px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            z-index: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            top: 100%;
+            left: 0;
+        }
+
+        .dropdown-content a {
+            color: #333;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            transition: background 0.3s;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f1f1f1;
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .category-section {
+            background: white;
+            margin: 2rem 0;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .category-header {
+            background: linear-gradient(135deg, #ec8305, #fe7f2d);
+            color: white;
+            padding: 1rem 2rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            padding: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            font-size: 1.1rem;
+        }
+
+        .product-info {
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .product-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-price {
+            color: #ec8305;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            color: #aaa;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close:hover {
+            color: #ec8305;
+        }
+
+        .modal-product-image {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            margin: 0 auto 1rem;
+            border-radius: 8px;
+        }
+
+        .modal-product-details {
+            line-height: 1.8;
+        }
+
+        .modal-product-details h2 {
+            color: #ec8305;
+            margin-bottom: 1rem;
+        }
+
+        .detail-item {
+            margin-bottom: 0.5rem;
+            padding: 0.25rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail-label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .detail-value {
+            color: #666;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .logo {
+                font-size: 2rem;
+            }
+
+            .icons-container {
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+
+            .nav-button {
+                min-width: 100px;
+                font-size: 0.9rem;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 1rem;
+                padding: 1rem;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            color: #ec8305;
+            font-size: 1.2rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ec8305;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-content">
+            <div class="logo">TECHSEEK</div>
+            <button class="exit-btn" onclick="exitApp()">Exit</button>
+        </div>
+    </nav>
+
+    <!-- Navigation Icons -->
+    <div class="nav-icons">
+        <div class="icons-container">
+            <div class="dropdown">
+                <button class="nav-button">Compare</button>
+                <div class="dropdown-content">
+                    <a href="#" onclick="showComparePage('phone')">Phone</a>
+                    <a href="#" onclick="showComparePage('laptop')">Laptop</a>
+                    <a href="#" onclick="showComparePage('tablet')">Tablet</a>
+                </div>
+            </div>
+            
+            <div class="dropdown">
+                <button class="nav-button">Phones</button>
+                <div class="dropdown-content">
+                    <a href="#" onclick="showCategoryPage('phone', 'gaming')">Gaming</a>
+                    <a href="#" onclick="showCategoryPage('phone', 'camera')">Camera</a>
+                    <a href="#" onclick="showCategoryPage('phone', 'balanced')">Balanced</a>
+                </div>
+            </div>
+
+            <div class="dropdown">
+                <button class="nav-button">Laptops</button>
+                <div class="dropdown-content">
+                    <a href="#" onclick="showCategoryPage('laptop', 'gaming')">Gaming</a>
+                    <a href="#" onclick="showCategoryPage('laptop', 'office')">Office/Student</a>
+                    <a href="#" onclick="showCategoryPage('laptop', 'professional')">Professional</a>
+                </div>
+            </div>
+
+            <button class="nav-button" onclick="showCategoryPage('tablet', 'all')">Tablets</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Popular Phones Section -->
+        <div class="category-section">
+            <div class="category-header">Popular Phones</div>
+            <div class="products-grid" id="phones-grid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    Loading phones...
+                </div>
+            </div>
+        </div>
+
+        <!-- Popular Laptops Section -->
+        <div class="category-section">
+            <div class="category-header">Popular Laptops</div>
+            <div class="products-grid" id="laptops-grid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    Loading laptops...
+                </div>
+            </div>
+        </div>
+
+        <!-- Popular Tablets Section -->
+        <div class="category-section">
+            <div class="category-header">Popular Tablets</div>
+            <div class="products-grid" id="tablets-grid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    Loading tablets...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Details Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div class="modal-product-image" id="modalImage">Product Image</div>
+            <div class="modal-product-details" id="modalDetails">
+                <!-- Product details will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data to simulate database
+        const samplePhones = [
+            {
+                id: 1,
+                brand: "Samsung",
+                model: "Galaxy S23",
+                price: "₹74,999",
+                category: "balanced",
+                image: null,
+                details: {
+                    ram: "8GB",
+                    rom: "128GB",
+                    processor: "Snapdragon 8 Gen 2",
+                    display: "6.1\" Dynamic AMOLED",
+                    battery: "3900mAh",
+                    charger: "25W",
+                    rear_camera: "50MP + 12MP + 10MP",
+                    selfie_camera: "12MP",
+                    android: "Android 13",
+                    weight: "168g",
+                    ip_rating: "IP68",
+                    wifi: "Wi-Fi 6E",
+                    bluetooth: "5.3"
+                }
+            },
+            {
+                id: 2,
+                brand: "Apple",
+                model: "iPhone 14",
+                price: "₹69,900",
+                category: "balanced",
+                image: null,
+                details: {
+                    ram: "6GB",
+                    rom: "128GB",
+                    processor: "A15 Bionic",
+                    display: "6.1\" Super Retina XDR",
+                    battery: "3279mAh",
+                    charger: "20W",
+                    rear_camera: "12MP + 12MP",
+                    selfie_camera: "12MP",
+                    android: "iOS 16",
+                    weight: "172g",
+                    ip_rating: "IP68",
+                    wifi: "Wi-Fi 6",
+                    bluetooth: "5.3"
+                }
+            },
+            {
+                id: 3,
+                brand: "OnePlus",
+                model: "11 5G",
+                price: "₹56,999",
+                category: "gaming",
+                image: null,
+                details: {
+                    ram: "16GB",
+                    rom: "256GB",
+                    processor: "Snapdragon 8 Gen 2",
+                    display: "6.7\" Fluid AMOLED",
+                    battery: "5000mAh",
+                    charger: "100W",
+                    rear_camera: "50MP + 32MP + 48MP",
+                    selfie_camera: "16MP",
+                    android: "Android 13",
+                    weight: "205g",
+                    ip_rating: "IP64",
+                    wifi: "Wi-Fi 7",
+                    bluetooth: "5.3"
+                }
+            },
+            {
+                id: 4,
+                brand: "Google",
+                model: "Pixel 7",
+                price: "₹59,999",
+                category: "camera",
+                image: null,
+                details: {
+                    ram: "8GB",
+                    rom: "128GB",
+                    processor: "Google Tensor G2",
+                    display: "6.3\" OLED",
+                    battery: "4355mAh",
+                    charger: "30W",
+                    rear_camera: "50MP + 12MP",
+                    selfie_camera: "10.8MP",
+                    android: "Android 13",
+                    weight: "197g",
+                    ip_rating: "IP68",
+                    wifi: "Wi-Fi 6E",
+                    bluetooth: "5.2"
+                }
+            }
+        ];
+
+        const sampleLaptops = [
+            {
+                id: 1,
+                brand: "ASUS",
+                model: "ROG Strix G15",
+                price: "₹89,990",
+                category: "gaming",
+                image: null,
+                details: {
+                    cpu: "AMD Ryzen 7 6800H",
+                    gpu: "RTX 3060",
+                    vram: "6GB",
+                    tgp: "140W",
+                    weight: "2.3kg",
+                    ram: "16GB",
+                    ram_upgradable: "32GB",
+                    rom: "512GB SSD",
+                    rom_upgradable: "1TB",
+                    display: "15.6\" 144Hz FHD",
+                    wifi: "Wi-Fi 6",
+                    bluetooth: "5.2",
+                    battery: "90Wh",
+                    charger: "240W",
+                    webcam: "720p"
+                }
+            },
+            {
+                id: 2,
+                brand: "Dell",
+                model: "XPS 13",
+                price: "₹1,24,990",
+                category: "professional",
+                image: null,
+                details: {
+                    cpu: "Intel Core i7-1260P",
+                    gpu: "Intel Iris Xe",
+                    vram: "Shared",
+                    tgp: "28W",
+                    weight: "1.27kg",
+                    ram: "16GB",
+                    ram_upgradable: "32GB",
+                    rom: "512GB SSD",
+                    rom_upgradable: "1TB",
+                    display: "13.4\" 4K OLED",
+                    wifi: "Wi-Fi 6E",
+                    bluetooth: "5.2",
+                    battery: "51Wh",
+                    charger: "65W",
+                    webcam: "1080p"
+                }
+            },
+            {
+                id: 3,
+                brand: "HP",
+                model: "Pavilion 15",
+                price: "₹54,990",
+                category: "office",
+                image: null,
+                details: {
+                    cpu: "Intel Core i5-1235U",
+                    gpu: "Intel Iris Xe",
+                    vram: "Shared",
+                    tgp: "15W",
+                    weight: "1.75kg",
+                    ram: "8GB",
+                    ram_upgradable: "16GB",
+                    rom: "256GB SSD",
+                    rom_upgradable: "512GB",
+                    display: "15.6\" FHD",
+                    wifi: "Wi-Fi 6",
+                    bluetooth: "5.2",
+                    battery: "41Wh",
+                    charger: "65W",
+                    webcam: "720p"
+                }
+            },
+            {
+                id: 4,
+                brand: "MacBook",
+                model: "Air M2",
+                price: "₹1,19,900",
+                category: "professional",
+                image: null,
+                details: {
+                    cpu: "Apple M2",
+                    gpu: "8-core GPU",
+                    vram: "Unified",
+                    tgp: "20W",
+                    weight: "1.24kg",
+                    ram: "8GB",
+                    ram_upgradable: "24GB",
+                    rom: "256GB SSD",
+                    rom_upgradable: "2TB",
+                    display: "13.6\" Liquid Retina",
+                    wifi: "Wi-Fi 6",
+                    bluetooth: "5.0",
+                    battery: "52.6Wh",
+                    charger: "30W",
+                    webcam: "1080p"
+                }
+            }
+        ];
+
+        const sampleTablets = [
+            {
+                id: 1,
+                brand: "Apple",
+                model: "iPad Air",
+                price: "₹59,900",
+                category: "all",
+                image: null,
+                details: {
+                    ram: "8GB",
+                    storage: "64GB",
+                    display: "10.9\" Liquid Retina",
+                    battery: "28.6Wh",
+                    charger: "20W",
+                    processor: "M1 Chip",
+                    weight: "461g",
+                    stylus_support: "Yes",
+                    lte_support: "Optional",
+                    android: "iPadOS 16",
+                    bluetooth: "5.0",
+                    wifi: "Wi-Fi 6",
+                    rear_camera: "12MP",
+                    selfie_camera: "12MP",
+                    speaker: "Stereo"
+                }
+            },
+            {
+                id: 2,
+                brand: "Samsung",
+                model: "Galaxy Tab S8",
+                price: "₹52,999",
+                category: "all",
+                image: null,
+                details: {
+                    ram: "8GB",
+                    storage: "128GB",
+                    display: "11\" TFT LCD",
+                    battery: "8000mAh",
+                    charger: "45W",
+                    processor: "Snapdragon 8 Gen 1",
+                    weight: "503g",
+                    stylus_support: "Yes",
+                    lte_support: "Yes",
+                    android: "Android 12",
+                    bluetooth: "5.2",
+                    wifi: "Wi-Fi 6E",
+                    rear_camera: "13MP + 6MP",
+                    selfie_camera: "12MP",
+                    speaker: "Quad"
+                }
+            },
+            {
+                id: 3,
+                brand: "Microsoft",
+                model: "Surface Pro 9",
+                price: "₹1,09,999",
+                category: "all",
+                image: null,
+                details: {
+                    ram: "16GB",
+                    storage: "256GB",
+                    display: "13\" PixelSense",
+                    battery: "47.36Wh",
+                    charger: "65W",
+                    processor: "Intel Core i5-1235U",
+                    weight: "878g",
+                    stylus_support: "Yes",
+                    lte_support: "Optional",
+                    android: "Windows 11",
+                    bluetooth: "5.1",
+                    wifi: "Wi-Fi 6E",
+                    rear_camera: "10MP",
+                    selfie_camera: "5MP",
+                    speaker: "Stereo"
+                }
+            },
+            {
+                id: 4,
+                brand: "Lenovo",
+                model: "Tab P11",
+                price: "₹17,999",
+                category: "all",
+                image: null,
+                details: {
+                    ram: "4GB",
+                    storage: "64GB",
+                    display: "11\" IPS LCD",
+                    battery: "7700mAh",
+                    charger: "20W",
+                    processor: "MediaTek Helio G90T",
+                    weight: "520g",
+                    stylus_support: "Optional",
+                    lte_support: "Yes",
+                    android: "Android 11",
+                    bluetooth: "5.1",
+                    wifi: "Wi-Fi 5",
+                    rear_camera: "13MP + 5MP",
+                    selfie_camera: "8MP",
+                    speaker: "Quad"
+                }
+            }
+        ];
+
+        // Load products on page load
+        window.onload = function() {
+            loadProducts('phones', samplePhones);
+            loadProducts('laptops', sampleLaptops);
+            loadProducts('tablets', sampleTablets);
+        };
+
+        function loadProducts(category, products) {
+            const grid = document.getElementById(category + '-grid');
+            grid.innerHTML = '';
+
+            products.forEach(product => {
+                const productCard = createProductCard(product, category);
+                grid.appendChild(productCard);
+            });
+        }
+
+        function createProductCard(product, category) {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.onclick = () => showProductDetails(product, category);
+
+            card.innerHTML = `
+                <div class="product-image">${product.brand} ${product.model}</div>
+                <div class="product-info">
+                    <div class="product-name">${product.brand} ${product.model}</div>
+                    <div class="product-price">${product.price}</div>
+                </div>
+            `;
+
+            return card;
+        }
+
+        function showProductDetails(product, category) {
+            const modal = document.getElementById('productModal');
+            const modalImage = document.getElementById('modalImage');
+            const modalDetails = document.getElementById('modalDetails');
+
+            modalImage.textContent = `${product.brand} ${product.model}`;
+            
+            let detailsHtml = `<h2>${product.brand} ${product.model}</h2>`;
+            
+            Object.entries(product.details).forEach(([key, value]) => {
+                const label = key.replace(/_/g, ' ').toUpperCase();
+                detailsHtml += `
+                    <div class="detail-item">
+                        <span class="detail-label">${label}:</span>
+                        <span class="detail-value">${value}</span>
+                    </div>
+                `;
+            });
+
+            modalDetails.innerHTML = detailsHtml;
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('productModal').style.display = 'none';
+        }
+
+        function showCategoryPage(category, subcategory) {
+            alert(`Showing ${subcategory} ${category}s page`);
+            // In a real implementation, this would filter and display products
+        }
+
+        function showComparePage(category) {
+            alert(`Opening ${category} comparison page`);
+            // In a real implementation, this would open a comparison interface
+        }
+
+        function exitApp() {
+            if (confirm('Are you sure you want to exit?')) {
+                window.close();
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('productModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        };
+    </script>
+</body>
+</html>

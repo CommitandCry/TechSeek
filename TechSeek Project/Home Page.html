@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechSeek with Recommendations</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+  <style>
+    /* ===== Reset & Base ===== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; font-family: Arial, sans-serif; background-color: #dfdfdf; color: #111; }
+    h1 { color: #fff; }
+    img { max-width: 100%; display: block; }
+    button { font: inherit; }
+
+    /* ===== Header ===== */
+    header {
+      background-color: #cc5e19;
+      color: #000;
+      padding: 20px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+    .header-right { display: flex; align-items: center; gap: 20px; }
+    .nav-link { color: white; font-size: 1em; cursor: pointer; transition: color .3s; }
+    .nav-link:hover { color: #8c52ff; }
+    .profile-icon { font-size: 2.0em; padding-top: 5px; color: white; cursor: pointer; transition: color .3s; }
+    .profile-icon:hover { color: #8c52ff; }
+
+    .logo-section {
+      position: relative;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      margin-left: 0;
+    }
+    .TechSeek {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-family: serif;
+      font-weight: 800;
+      letter-spacing: 8px;
+      color: white;
+      margin: 0;
+      cursor: pointer;
+      font-size: 2.0em;
+      z-index: 2;
+      text-align: center;
+      width: max-content;
+      user-select: none;
+    }
+
+    /* ===== Hamburger ("All") Button ===== */
+    .all-button {
+      position: fixed;
+      top: 3px;
+      left: 25px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      z-index: 101;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 50px;
+      border-radius: 16px;
+      transition: background-color 0.2s;
+      font-weight: 700;
+    }
+    .all-button:hover { background-color: rgba(114, 114, 114, 0.08); }
+    .hamburger-icon { font-size: 28px; color: #000; user-select: none; }
+
+    /* ===== Search ===== */
+    .searchcontainer {
+      position: absolute;
+      left: 100px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 3;
+    }
+    .search {
+      position: relative;
+      width: 45px;
+      height: 45px;
+      background: #ffffff;
+      border-radius: 25px;
+      border: 3px solid rgb(149, 117, 237);
+      margin: 0;
+      transition: width .35s ease;
+      overflow: hidden;
+    }
+    .search.expanded { width: 220px; }
+    .search-input {
+      position: absolute;
+      inset: 0 40px 0 0;
+      height: 100%;
+      outline: 0;
+      border: 0;
+      font-size: 1em;
+      border-radius: 20px;
+      background: white;
+      padding: 0 12px;
+      display: none;
+    }
+    .search.expanded .search-input { display: block; }
+    .search-btn {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 41.5px;
+      height: 41.5px;
+      margin: 1px 2px 0 0;
+      border: 0;
+      border-radius: 50%;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      background: transparent;
+      color: #8c52ff;
+      transition: background .2s, color .2s;
+    }
+    .search.expanded .search-btn { background: #8c52ff; color: #fff; }
+
+    /* ===== Sidebar ===== */
+    .sidebar-container { position: relative; margin-left: 10px; }
+    .sidebar {
+      width: 220px;
+      background-color: #e6eaf1;
+      color: #000;
+      position: fixed;
+      top: 0;
+      left: -230px;
+      height: 100%;
+      padding-top: 80px;
+      transition: left .3s ease;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,.08);
+    }
+    .sidebar.active { left: 0; }
+    .sidebar h3 { margin: 1rem; border-bottom: 1px solid #cfd6e4; padding-bottom: .5rem; }
+    .sidebar ul { list-style: none; padding: 0; margin: 0; }
+    .sidebar ul li {
+      padding: 12px 20px;
+      cursor: pointer;
+      border-bottom: 1px solid #cfd6e4;
+      transition: background-color .2s;
+    }
+    .sidebar ul li:hover { background-color: #d9dfeb; }
+
+    /* ===== Main layout ===== */
+    main { margin-left: 20px; transition: margin-left .3s ease; }
+
+    /* ===== Product grid & cards ===== */
+    .category-panel {
+      background-color: #b39d75a4;
+      margin: 20px;
+      padding: 20px;
+      border-radius: 10px;
+    }
+    .category-panel h2 { margin: 0 0 12px; }
+    .product-grid { display: flex; gap: 20px; flex-wrap: wrap; }
+    .product-box {
+      width: 200px;
+      text-align: center;
+      background: #fff;
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 4px 8px rgba(0,0,0,.1);
+      transition: transform .2s, box-shadow .2s;
+      cursor: pointer;
+    }
+    .product-box:hover { transform: translateY(-5px); box-shadow: 0 8px 16px rgba(0,0,0,.2); }
+    .product-box img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; }
+    .product-box p { margin-top: 12px; font-weight: bold; font-size: .95em; color: #333; }
+    .product-price { color: #cc5e19; font-size: 1.2em; font-weight: bold; }
+    .product-rating { color: #ffa500; margin: 5px 0; }
+
+    /* ===== Spotlight Carousel ===== */
+    .spotlight-carousel { position: relative; width: 100%; max-width: 1100px; margin: 20px auto; border-radius: 15px; overflow: hidden; box-shadow: 0 6px 15px rgba(0,0,0,.3); }
+    .carousel-container { position: relative; width: 100%; height: 420px; }
+    .carousel-slide { display: none; position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease-in-out; }
+    .carousel-slide.active { display: block; opacity: 1; }
+    .carousel-slide img { width: 100%; height: 100%; object-fit: cover; }
+    .carousel-overlay { position: absolute; bottom: 0; left: 0; right: 0; padding: 20px; background: linear-gradient(to top, rgba(0,0,0,.7), transparent); color: white; }
+    .carousel-overlay h2 { font-size: 24px; margin: 0 0 5px; }
+    .carousel-overlay .date { font-size: 14px; color: #f8b3ff; margin-bottom: 8px; }
+    .carousel-overlay .desc { font-size: 15px; margin-bottom: 12px; }
+    .carousel-buttons { display: flex; gap: 10px; }
+    .buy-btn, .detail-btn { padding: 8px 14px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+    .buy-btn { background: #e91e63; color: white; }
+    .buy-btn:hover { background: #c2185b; }
+    .detail-btn { background: transparent; border: 2px solid white; color: white; }
+    .detail-btn:hover { background: white; color: black; }
+    .carousel-prev, .carousel-next { position: absolute; bottom: 15px; right: 60px; background: rgba(0,0,0,.6); color: white; border: none; font-size: 18px; width: 40px; height: 40px; cursor: pointer; border-radius: 6px; z-index: 10; }
+    .carousel-next { right: 15px; }
+    .carousel-prev:hover, .carousel-next:hover { background: rgba(0,0,0,.8); }
+
+    /* ===== Product Detail Page ===== */
+    .product-detail { display: none; background: white; margin: 20px; padding: 30px; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.1); }
+    .product-detail.active { display: block; }
+    .breadcrumb { margin-bottom: 20px; color: #666; font-size: 14px; }
+    .breadcrumb a { color: #cc5e19; text-decoration: none; cursor: pointer; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .product-detail-content { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 30px; }
+    .product-images { text-align: center; }
+    .main-image { width: 100%; max-width: 400px; height: 400px; object-fit: cover; border-radius: 10px; margin: 0 auto 20px; }
+    .thumbnail-images { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .thumbnail { width: 60px; height: 60px; object-fit: cover; border-radius: 5px; cursor: pointer; border: 2px solid transparent; transition: border-color .2s; }
+    .thumbnail:hover, .thumbnail.active { border-color: #cc5e19; }
+    .product-info h1 { color: #333; margin-bottom: 10px; font-size: 2em; }
+    .product-rating-detail { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+    .stars { color: #ffa500; }
+    .review-count { color: #666; }
+    .price-section { margin-bottom: 20px; }
+    .current-price { font-size: 2em; color: #cc5e19; font-weight: bold; }
+    .original-price { font-size: 1.2em; color: #999; text-decoration: line-through; margin-left: 10px; }
+    .discount { background: #cc5e19; color: white; padding: 5px 10px; border-radius: 5px; font-size: .9em; margin-left: 10px; }
+    .product-description { margin-bottom: 30px; }
+    .product-description h3 { color: #333; margin-bottom: 10px; }
+    .specifications { background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px; }
+    .specifications h3 { color: #333; margin-bottom: 15px; }
+    .spec-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #ddd; }
+    .spec-item:last-child { border-bottom: none; }
+    .spec-label { font-weight: bold; color: #666; }
+    .action-buttons { display: flex; gap: 15px; margin-top: 30px; flex-wrap: wrap; }
+    .btn { padding: 12px 24px; border: none; border-radius: 5px; cursor: pointer; font-size: 1em; font-weight: bold; transition: all .2s; }
+    .btn-primary { background: #cc5e19; color: white; }
+    .btn-primary:hover { background: #a04d15; }
+    .btn-secondary { background: white; color: #cc5e19; border: 2px solid #cc5e19; }
+    .btn-secondary:hover { background: #cc5e19; color: white; }
+    .back-btn { background: #666; color: white; padding: 8px 16px; border: none; border-radius: 5px; cursor: pointer; margin-bottom: 20px; }
+    .back-btn:hover { background: #555; }
+
+    /* ===== Recommendation Section ===== */
+    .recommendation-section {
+      margin: 40px 20px;
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .recommendation-section h2 {
+      color: #cc5e19;
+      border-bottom: 2px solid #cc5e19;
+      padding-bottom: 10px;
+      margin-top: 0;
+    }
+    .recommendation-grid {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .recommendation-item {
+      width: 180px;
+      text-align: center;
+      background: #f9f9f9;
+      border-radius: 10px;
+      padding: 15px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      transition: transform .2s;
+      cursor: pointer;
+    }
+    .recommendation-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+    .recommendation-item img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .recommendation-item h3 {
+      font-size: 1em;
+      margin: 8px 0;
+      color: #333;
+    }
+    .recommendation-price {
+      color: #cc5e19;
+      font-weight: bold;
+      font-size: 1.1em;
+    }
+
+    /* ===== Spec Search ===== */
+    .spec-search {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .spec-search h2 {
+      color: #cc5e19;
+      margin-top: 0;
+    }
+    .spec-filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    .spec-filters select, .spec-filters input {
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 1em;
+    }
+    .search-spec-btn {
+      background: #cc5e19;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background .2s;
+    }
+    .search-spec-btn:hover {
+      background: #a04d15;
+    }
+
+    @media (max-width: 768px) {
+      .product-detail-content { grid-template-columns: 1fr; gap: 20px; }
+      .action-buttons { flex-direction: column; }
+      .searchcontainer { left: 60px; }
+      .spec-filters { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="sidebar-container">
+      <button class="all-button" id="allBtn" aria-label="Open categories menu" title="Categories">
+        <span class="hamburger-icon" aria-hidden="true">&#9776;</span>
+      </button>
+      <nav class="sidebar" id="categorySidebar" aria-label="Product Categories">
+        <h3>Categories</h3>
+        <ul>
+          <li data-category="Phones">Phones</li>
+          <li data-category="Laptops">Laptops</li>
+          <li data-category="Compare">Compare</li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="logo-section">
+      <div class="searchcontainer">
+        <div class="search" id="searchBox" role="search">
+          <input type="search" id="searchInput" class="search-input" placeholder="Search..." aria-label="Search products" />
+          <button type="button" class="search-btn" id="searchBtn" aria-label="Search">
+            <i class="fas fa-search" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <h1 class="TechSeek" id="homeLogo" tabindex="0">TECHSEEK</h1>
+
+      <div class="header-right" style="position:absolute; right:30px; top:50%; transform:translateY(-50%);">
+        <span class="nav-link" tabindex="0">Explore More</span>
+        <span class="nav-link" tabindex="0">Contact Us</span>
+        <div class="profile-icon" aria-label="Profile" role="img"><i class="fas fa-user-circle" aria-hidden="true"></i></div>
+      </div>
+    </div>
+  </header>
+
+  <hr />
+
+  <main id="homePage">
+    <section class="spec-search">
+      <h2>Find Your Perfect Device</h2>
+      <div class="spec-filters">
+        <select id="deviceType">
+          <option value="">Device Type</option>
+          <option value="phone">Phone</option>
+          <option value="laptop">Laptop</option>
+        </select>
+        
+        <select id="processor">
+          <option value="">Processor</option>
+          <option value="A17 Pro">A17 Pro</option>
+          <option value="Snapdragon 8 Gen 3">Snapdragon 8 Gen 3</option>
+          <option value="Intel Core i7">Intel Core i7</option>
+          <option value="Apple M3 Pro">Apple M3 Pro</option>
+        </select>
+        
+        <select id="ram">
+          <option value="">RAM</option>
+          <option value="8GB">8GB</option>
+          <option value="16GB">16GB</option>
+          <option value="18GB">18GB</option>
+        </select>
+        
+        <select id="storage">
+          <option value="">Storage</option>
+          <option value="128GB">128GB</option>
+          <option value="256GB">256GB</option>
+          <option value="512GB">512GB</option>
+          <option value="1TB">1TB</option>
+        </select>
+      </div>
+      <button class="search-spec-btn" id="searchSpecBtn">Find Devices</button>
+    </section>
+
+    <section class="spotlight-carousel" aria-label="Spotlight">
+      <div class="carousel-container">
+        <article class="carousel-slide active">
+          <img src="https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=1100&h=420&fit=crop" alt="UltraFast Laptop X1 on a desk" />
+          <div class="carousel-overlay">
+            <h2>UltraFast Laptop X1</h2>
+            <p class="date">Aug 25, 2025 • New Arrival</p>
+            <p class="desc">Powerful laptop with Intel i9 processor, 32GB RAM, and 1TB SSD designed for creators and gamers.</p>
+            <div class="carousel-buttons">
+              <button class="buy-btn" type="button">Buy Now</button>
+              <button class="detail-btn" type="button">Details</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="carousel-slide">
+          <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=1100&h=420&fit=crop" alt="Smartphone Z Pro close-up" />
+          <div class="carousel-overlay">
+            <h2>Smartphone Z Pro</h2>
+            <p class="date">Jul 19, 2025 • Trending</p>
+            <p class="desc">Next-gen smartphone with AI-enhanced camera, 5G connectivity, and stunning OLED display.</p>
+            <div class="carousel-buttons">
+              <button class="buy-btn" type="button">Buy Now</button>
+              <button class="detail-btn" type="button">Details</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="carousel-slide">
+          <img src="https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=1100&h=420&fit=crop" alt="Noise-cancel headphones" />
+          <div class="carousel-overlay">
+            <h2>Noise-Cancel Headphones Max</h2>
+            <p class="date">Sep 10, 2025 • Hot Pick</p>
+            <p class="desc">Premium over-ear headphones with adaptive noise cancellation and 40 hours battery life.</p>
+            <div class="carousel-buttons">
+              <button class="buy-btn" type="button">Buy Now</button>
+              <button class="detail-btn" type="button">Details</button>
+            </div>
+          </div>
+        </article>
+
+        <button class="carousel-prev" type="button" aria-label="Previous slide">&#10094;</button>
+        <button class="carousel-next" type="button" aria-label="Next slide">&#10095;</button>
+      </div>
+    </section>
+
+    <section class="category-panel" aria-labelledby="phonesHeading">
+      <h2 id="phonesHeading">Popular Phones</h2>
+      <div class="product-grid" id="phone-list" aria-live="polite"></div>
+    </section>
+
+    <section class="category-panel" aria-labelledby="laptopsHeading">
+      <h2 id="laptopsHeading">Popular Laptops</h2>
+      <div class="product-grid" id="laptop-list" aria-live="polite"></div>
+    </section>
+
+    <section class="recommendation-section" id="recommendationSection" style="display: none;">
+      <h2>Recommended For You</h2>
+      <div class="recommendation-grid" id="recommendationList"></div>
+    </section>
+  </main>
+
+  <section id="productDetail" class="product-detail" aria-label="Product details" aria-live="polite">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="#" id="breadcrumbHome">Home</a> &gt; <span id="breadcrumbCategory"></span> &gt; <span id="breadcrumbProduct"></span>
+    </nav>
+    <button class="back-btn" type="button" id="backBtn">← Back to Products</button>
+
+    <div class="product-detail-content">
+      <div class="product-images">
+        <img id="mainProductImage" class="main-image" src="" alt="Selected product preview" />
+        <div class="thumbnail-images" id="thumbnailImages" aria-label="More product images"></div>
+      </div>
+
+      <div class="product-info">
+        <h1 id="productTitle"></h1>
+        <div class="product-rating-detail">
+          <div class="stars" id="productStars" aria-label="Rating"></div>
+          <span class="review-count" id="reviewCount"></span>
+        </div>
+
+        <div class="price-section">
+          <span class="current-price" id="currentPrice"></span>
+          <span class="originalPrice" id="originalPrice"></span>
+          <span class="discount" id="discountPercent" hidden></span>
+        </div>
+
+        <div class="product-description">
+          <h3>Description</h3>
+          <p id="productDescription"></p>
+        </div>
+
+        <div class="action-buttons">
+          <button class="btn btn-primary" type="button">Add to Cart</button>
+          <button class="btn btn-secondary" type="button">Buy Now</button>
+          <button class="btn btn-secondary" type="button">Add to Wishlist</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="specifications">
+      <h3>Specifications</h3>
+      <div id="productSpecs"></div>
+    </div>
+
+    <section class="recommendation-section" id="detailRecommendationSection">
+      <h2>You Might Also Like</h2>
+      <div class="recommendation-grid" id="detailRecommendationList"></div>
+    </section>
+  </section>
+
+  <script>
+    (function() {
+      'use strict';
+
+      // ===== Sidebar logic =====
+      const allBtn = document.getElementById('allBtn');
+      const sidebar = document.getElementById('categorySidebar');
+      let sidebarOpen = false;
+      let hoverTimeout = null;
+
+      function openSidebar(){ sidebarOpen = true; sidebar.classList.add('active'); }
+      function closeSidebar(){ sidebarOpen = false; sidebar.classList.remove('active'); }
+
+      allBtn.addEventListener('mouseenter', () => { clearTimeout(hoverTimeout); openSidebar(); });
+      sidebar.addEventListener('mouseenter', () => { clearTimeout(hoverTimeout); openSidebar(); });
+      allBtn.addEventListener('mouseleave', () => { hoverTimeout = setTimeout(() => closeSidebar(), 150); });
+      sidebar.addEventListener('mouseleave', () => { hoverTimeout = setTimeout(() => closeSidebar(), 150); });
+
+      document.addEventListener('mousedown', (e) => {
+        if (sidebarOpen && !sidebar.contains(e.target) && !allBtn.contains(e.target)) closeSidebar();
+      });
+
+      // Category click (no inline handlers)
+      sidebar.addEventListener('click', (e) => {
+        const li = e.target.closest('li[data-category]');
+        if (!li) return;
+        const category = li.getAttribute('data-category');
+        alert('Category: ' + category + ' selected!');
+      });
+
+      // ===== Search =====
+      const searchBox   = document.getElementById('searchBox');
+      const searchInput = document.getElementById('searchInput');
+      const searchBtn   = document.getElementById('searchBtn');
+
+      function expandSearch(){ searchBox.classList.add('expanded'); searchInput.focus(); }
+      function collapseSearchIfEmpty(){ if (!searchInput.value.trim()) searchBox.classList.remove('expanded'); }
+      function handleSearch(){
+        const query = searchInput.value.trim().toLowerCase();
+        document.querySelectorAll('.product-box').forEach((box) => {
+          const title = (box.getAttribute('data-title') || '').toLowerCase();
+          box.style.display = title.includes(query) ? 'block' : 'none';
+        });
+      }
+
+      searchBox.addEventListener('mouseenter', expandSearch);
+      searchBox.addEventListener('mouseleave', collapseSearchIfEmpty);
+      searchBtn.addEventListener('click', () => { expandSearch(); handleSearch(); });
+      searchInput.addEventListener('input', handleSearch);
+      searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); handleSearch(); collapseSearchIfEmpty(); }});
+
+      // Clicking logo returns home
+      const homeLogo = document.getElementById('homeLogo');
+      homeLogo.addEventListener('click', () => showHomePage());
+      homeLogo.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showHomePage(); }});
+
+      // ===== Carousel =====
+      const slides = Array.from(document.querySelectorAll('.carousel-slide'));
+      const prevBtn = document.querySelector('.carousel-prev');
+      const nextBtn = document.querySelector('.carousel-next');
+
+      let currentIndex = slides.findIndex(s => s.classList.contains('active'));
+      if (currentIndex === -1) currentIndex = 0;
+
+      function showSlide(index){ slides.forEach((s,i)=> s.classList.toggle('active', i===index)); }
+      function nextSlide(){ currentIndex = (currentIndex + 1) % slides.length; showSlide(currentIndex); }
+      function prevSlide(){ currentIndex = (currentIndex - 1 + slides.length) % slides.length; showSlide(currentIndex); }
+
+      prevBtn?.addEventListener('click', (e)=>{ e.preventDefault(); prevSlide(); resetTimer(); });
+      nextBtn?.addEventListener('click', (e)=>{ e.preventDefault(); nextSlide(); resetTimer(); });
+      document.addEventListener('keydown', (e)=>{ if (e.key==='ArrowRight'){ nextSlide(); resetTimer(); } if (e.key==='ArrowLeft'){ prevSlide(); resetTimer(); } });
+
+      let timer = null;
+      const INTERVAL_MS = 5000;
+      if (slides.length > 1) timer = setInterval(nextSlide, INTERVAL_MS);
+      function resetTimer(){ if (!timer) return; clearInterval(timer); timer = setInterval(nextSlide, INTERVAL_MS); }
+      const container = document.querySelector('.carousel-container');
+      container?.addEventListener('mouseenter', ()=>{ if (timer) clearInterval(timer); });
+      container?.addEventListener('mouseleave', ()=>{ if (slides.length>1){ if (timer) clearInterval(timer); timer = setInterval(nextSlide, INTERVAL_MS); } });
+      showSlide(currentIndex);
+
+      // ===== Data =====
+      const products = {
+        phones: [
+          {
+            id:'iphone15', name:'iPhone 15 Pro', price:999, originalPrice:1099, rating:4.5, reviews:1234,
+            image:'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=300&h=300&fit=crop',
+            images:[
+              'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=800&h=800&fit=crop',
+              'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800&h=800&fit=crop',
+              'https://images.unsplash.com/photo-1520923642038-b4259acecbd7?w=800&h=800&fit=crop'
+            ],
+            description:'The most advanced iPhone yet with A17 Pro chip, titanium design, and professional camera system.',
+            category:'Phones',
+            specs:{
+              'Display':'6.1-inch Super Retina XDR',
+              'Chip':'A17 Pro',
+              'Storage':'128GB, 256GB, 512GB, 1TB',
+              'Camera':'Pro camera system with 48MP',
+              'Battery':'Up to 23 hours video playback',
+              'Material':'Titanium'
+            },
+            attributes: {
+              type: 'phone',
+              processor: 'A17 Pro',
+              ram: '8GB',
+              storage: '128GB',
+              camera: '48MP',
+              display: '6.1-inch',
+              gaming: true
+            }
+          },
+          {
+            id:'samsung-galaxy', name:'Samsung Galaxy S24', price:899, originalPrice:999, rating:4.3, reviews:987,
+            image:'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=300&h=300&fit=crop',
+            images:[
+              'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=800&h=800&fit=crop',
+              'https://images.unsplash.com/photo-1567581935884-3349723552ca?w=800&h=800&fit=crop'
+            ],
+            description:'Premium Android flagship with advanced AI features, stunning display, and powerful performance.',
+            category:'Phones',
+            specs:{
+              'Display':'6.2-inch Dynamic AMOLED 2X',
+              'Processor':'Snapdragon 8 Gen 3',
+              'RAM':'8GB',
+              'Storage':'128GB, 256GB',
+              'Camera':'50MP triple camera',
+              'Battery':'4000mAh'
+            },
+            attributes: {
+              type: 'phone',
+              processor: 'Snapdragon 8 Gen 3',
+              ram: '8GB',
+              storage: '128GB',
+              camera: '50MP',
+              display: '6.2-inch',
+              gaming: true
+            }
+          },
+          {
+            id:'pixel8', name:'Google Pixel 8', price:699, originalPrice:799, rating:4.4, reviews:756,
+            image:'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?w=300&h=300&fit=crop',
+            images:[ 'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?w=800&h=800&fit=crop' ],
+            description:'Pure Android experience with Google AI, exceptional camera, and regular updates.',
+            category:'Phones',
+            specs:{
+              'Display':'6.2-inch Actua display',
+              'Processor':'Google Tensor G3',
+              'RAM':'8GB',
+              'Storage':'128GB, 256GB',
+              'Camera':'50MP Octa PD wide camera',
+              'Battery':'4575mAh'
+            },
+            attributes: {
+              type: 'phone',
+              processor: 'Google Tensor G3',
+              ram: '8GB',
+              storage: '128GB',
+              camera: '50MP',
+              display: '6.2-inch',
+              gaming: false
+            }
+          }
+        ],
+        laptops: [
+          {
+            id:'macbook-pro', name:'MacBook Pro 14-inch', price:1999, originalPrice:2199, rating:4.7, reviews:2145,
+            image:'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=300&h=300&fit=crop',
+            images:[
+              'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=800&h=800&fit=crop',
+              'https://images.unsplash.com/photo-1517336714731-489689fd1ca4?w=800&h=800&fit=crop'
+            ],
+            description:'Professional laptop with M3 Pro chip, stunning Liquid Retina XDR display, and all-day battery life.',
+            category:'Laptops',
+            specs:{
+              'Display':'14.2-inch Liquid Retina XDR',
+              'Chip':'Apple M3 Pro',
+              'Memory':'18GB unified memory',
+              'Storage':'512GB SSD',
+              'Battery':'Up to 18 hours',
+              'Weight':'3.5 pounds'
+            },
+            attributes: {
+              type: 'laptop',
+              processor: 'Apple M3 Pro',
+              ram: '18GB',
+              storage: '512GB',
+              display: '14.2-inch',
+              gaming: true
+            }
+          },
+          {
+            id:'dell-xps', name:'Dell XPS 13', price:1299, originalPrice:1499, rating:4.2, reviews:1876,
+            image:'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=300&h=300&fit=crop',
+            images:[ 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&h=800&fit=crop' ],
+            description:'Ultra-thin premium laptop with stunning InfinityEdge display and powerful performance.',
+            category:'Laptops',
+            specs:{
+              'Display':'13.4-inch FHD+',
+              'Processor':'Intel Core i7-1360P',
+              'RAM':'16GB LPDDR5',
+              'Storage':'512GB PCIe SSD',
+              'Graphics':'Intel Iris Xe',
+              'Weight':'2.64 pounds'
+            },
+            attributes: {
+              type: 'laptop',
+              processor: 'Intel Core i7',
+              ram: '16GB',
+              storage: '512GB',
+              display: '13.4-inch',
+              gaming: false
+            }
+          },
+          {
+            id:'thinkpad-x1', name:'ThinkPad X1 Carbon', price:1599, originalPrice:1799, rating:4.5, reviews:1432,
+            image:'https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?w=300&h=300&fit=crop',
+            images:[ 'https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?w=800&h=800&fit=crop' ],
+            description:'Business laptop with legendary durability, security features, and excellent keyboard.',
+            category:'Laptops',
+            specs:{
+              'Display':'14-inch WUXGA IPS',
+              'Processor':'Intel Core i7-1365U',
+              'RAM':'16GB LPDDR5',
+              'Storage':'1TB PCIe SSD',
+              'Battery':'Up to 13 hours',
+              'Weight':'2.48 pounds'
+            },
+            attributes: {
+              type: 'laptop',
+              processor: 'Intel Core i7',
+              ram: '16GB',
+              storage: '1TB',
+              display: '14-inch',
+              gaming: false
+            }
+          }
+        ]
+      };
+
+      // ===== Rendering =====
+      const phoneList  = document.getElementById('phone-list');
+      const laptopList = document.getElementById('laptop-list');
+      const recommendationList = document.getElementById('recommendationList');
+      const detailRecommendationList = document.getElementById('detailRecommendationList');
+
+      function starsFromRating(r) {
+        const full = Math.floor(r);
+        return '★'.repeat(full) + '☆'.repeat(5 - full);
+      }
+
+      function createProductBox(product) {
+        const discount = product.originalPrice ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0;
+        const box = document.createElement('article');
+        box.className = 'product-box';
+        box.setAttribute('data-id', product.id);
+        box.setAttribute('data-title', product.name);
+        box.innerHTML = `
+          <img src="${product.image}" alt="${product.name}" />
+          <p>${product.name}</p>
+          <div class="product-rating" aria-label="${product.rating} out of 5 stars">${starsFromRating(product.rating)} (${product.reviews})</div>
+          <div class="product-price">$${product.price}</div>
+          ${discount > 0 ? `<div style="font-size:.9em;color:#999;text-decoration:line-through;">$${product.originalPrice}</div>` : ''}
+        `;
+        box.addEventListener('click', () => showProductDetail(product.id));
+        return box;
+      }
+
+      function createRecommendationItem(product) {
+        const item = document.createElement('div');
+        item.className = 'recommendation-item';
+        item.setAttribute('data-id', product.id);
+        item.innerHTML = `
+          <img src="${product.image}" alt="${product.name}" />
+          <h3>${product.name}</h3>
+          <div class="product-rating">${starsFromRating(product.rating)}</div>
+          <div class="recommendation-price">$${product.price}</div>
+        `;
+        item.addEventListener('click', () => showProductDetail(product.id));
+        return item;
+      }
+
+      function renderList(container, items) {
+        container.innerHTML = '';
+        items.forEach(p => container.appendChild(createProductBox(p)));
+      }
+
+      function renderRecommendationList(container, items) {
+        container.innerHTML = '';
+        items.forEach(p => container.appendChild(createRecommendationItem(p)));
+      }
+
+      function loadProducts(){
+        renderList(phoneList, products.phones);
+        renderList(laptopList, products.laptops);
+      }
+
+      // ===== Recommendation AI Integration =====
+      // This is a simplified mock implementation
+      async function getGoogleRecommendations(productId, type = 'detail-page') {
+        try {
+          // In a real implementation, you would make an API call to Google Recommendations AI
+          console.log(`Getting recommendations for product: ${productId}, type: ${type}`);
+          
+          // Simulate API call delay
+          await new Promise(resolve => setTimeout(resolve, 800));
+          
+          const product = findProduct(productId);
+          if (!product) return [];
+          
+          // Get all products
+          const allProducts = [...products.phones, ...products.laptops];
+          
+          // Filter based on product attributes (this is where the AI magic would happen)
+          let recommendations = allProducts.filter(p => {
+            // Don't recommend the same product
+            if (p.id === productId) return false;
+            
+            // For demonstration, recommend products with similar attributes
+            if (product.attributes) {
+              let matchScore = 0;
+              
+              // Check if they have the same type
+              if (p.attributes.type === product.attributes.type) matchScore += 3;
+              
+              // Check if they have the same processor
+              if (p.attributes.processor === product.attributes.processor) matchScore += 2;
+              
+              // Check if they have similar RAM
+              if (p.attributes.ram === product.attributes.ram) matchScore += 1;
+              
+              // Check if they're both gaming devices
+              if (p.attributes.gaming === product.attributes.gaming) matchScore += 1;
+              
+              return matchScore >= 3;
+            }
+            
+            // Fallback: same category
+            return p.category === product.category;
+          });
+          
+          // If we don't have enough matches, add some from the same category
+          if (recommendations.length < 3) {
+            const sameCategory = allProducts.filter(p => 
+              p.category === product.category && p.id !== productId
+            );
+            recommendations = [...recommendations, ...sameCategory]
+              .filter((p, i, arr) => arr.findIndex(prod => prod.id === p.id) === i) // Remove duplicates
+              .slice(0, 3);
+          }
+          
+          // Shuffle and take up to 3
+          return recommendations
+            .sort(() => 0.5 - Math.random())
+            .slice(0, 3);
+        } catch (error) {
+          console.error('Error getting recommendations:', error);
+          return [];
+        }
+      }
+
+      async function getRecommendationsBySpecs(specs) {
+        try {
+          // Simulate API call to Google Recommendations AI
+          console.log('Getting recommendations by specs:', specs);
+          await new Promise(resolve => setTimeout(resolve, 800));
+          
+          const allProducts = [...products.phones, ...products.laptops];
+          
+          // Filter products based on selected specifications
+          let matchedProducts = allProducts.filter(product => {
+            if (!product.attributes) return false;
+            
+            let match = true;
+            if (specs.type && product.attributes.type !== specs.type) match = false;
+            if (specs.processor && product.attributes.processor !== specs.processor) match = false;
+            if (specs.ram && product.attributes.ram !== specs.ram) match = false;
+            if (specs.storage && product.attributes.storage !== specs.storage) match = false;
+            
+            return match;
+          });
+          
+          // If no exact matches, show similar products
+          if (matchedProducts.length === 0) {
+            matchedProducts = allProducts.filter(product => {
+              if (!product.attributes) return false;
+              if (specs.type && product.attributes.type !== specs.type) return false;
+              return true;
+            });
+          }
+          
+          return matchedProducts.slice(0, 6);
+        } catch (error) {
+          console.error('Error getting recommendations by specs:', error);
+          return [];
+        }
+      }
+
+      // ===== Specification Search =====
+      const searchSpecBtn = document.getElementById('searchSpecBtn');
+      searchSpecBtn.addEventListener('click', async () => {
+        const deviceType = document.getElementById('deviceType').value;
+        const processor = document.getElementById('processor').value;
+        const ram = document.getElementById('ram').value;
+        const storage = document.getElementById('storage').value;
+        
+        const specs = {};
+        if (deviceType) specs.type = deviceType;
+        if (processor) specs.processor = processor;
+        if (ram) specs.ram = ram;
+        if (storage) specs.storage = storage;
+        
+        // Show loading state
+        searchSpecBtn.textContent = 'Searching...';
+        
+        const results = await getRecommendationsBySpecs(specs);
+        
+        // Reset button text
+        searchSpecBtn.textContent = 'Find Devices';
+        
+        if (results.length > 0) {
+          renderRecommendationList(recommendationList, results);
+          document.getElementById('recommendationSection').style.display = 'block';
+          
+          // Scroll to recommendations
+          document.getElementById('recommendationSection').scrollIntoView({ 
+            behavior: 'smooth' 
+          });
+        } else {
+          alert('No products match your specifications. Try different criteria.');
+        }
+      });
+
+      // ===== Detail view =====
+      const homePage = document.getElementById('homePage');
+      const productDetail = document.getElementById('productDetail');
+
+      const breadcrumbCategory = document.getElementById('breadcrumbCategory');
+      const breadcrumbProduct  = document.getElementById('breadcrumbProduct');
+      const breadcrumbHome     = document.getElementById('breadcrumbHome');
+
+      const mainImage = document.getElementById('mainProductImage');
+      const thumbnailContainer = document.getElementById('thumbnailImages');
+      const productTitle = document.getElementById('productTitle');
+      const productStars = document.getElementById('productStars');
+      const reviewCount  = document.getElementById('reviewCount');
+      const currentPrice = document.getElementById('currentPrice');
+      const originalPrice = document.getElementById('originalPrice');
+      const discountPercent = document.getElementById('discountPercent');
+      const productDescription = document.getElementById('productDescription');
+      const specsContainer = document.getElementById('productSpecs');
+
+      function findProduct(productId){
+        return [...products.phones, ...products.laptops].find(p => p.id === productId) || null;
+      }
+
+      async function showProductDetail(productId){
+        const product = findProduct(productId);
+        if (!product) return;
+
+        homePage.style.display = 'block'; // ensure layout flow is calculated before toggling
+        homePage.style.display = 'none';
+        productDetail.classList.add('active');
+
+        breadcrumbCategory.textContent = product.category;
+        breadcrumbProduct.textContent = product.name;
+
+        productTitle.textContent = product.name;
+        productDescription.textContent = product.description;
+
+        const discount = product.originalPrice ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0;
+        currentPrice.textContent = `$${product.price}`;
+        originalPrice.textContent = product.originalPrice ? `$${product.originalPrice}` : '';
+        if (discount > 0) {
+          discountPercent.textContent = `${discount}% OFF`;
+          discountPercent.hidden = false;
+        } else {
+          discountPercent.hidden = true;
+        }
+
+        productStars.textContent = starsFromRating(product.rating);
+        reviewCount.textContent = `(${product.reviews} reviews)`;
+
+        // Images
+        const imgs = (product.images && product.images.length ? product.images : [product.image]);
+        mainImage.src = imgs[0];
+        thumbnailContainer.innerHTML = '';
+        imgs.forEach((src, idx) => {
+          const t = document.createElement('img');
+          t.src = src;
+          t.alt = `Product image ${idx+1}`;
+          t.className = 'thumbnail' + (idx === 0 ? ' active' : '');
+          t.addEventListener('click', () => {
+            mainImage.src = src;
+            thumbnailContainer.querySelectorAll('.thumbnail').forEach(el => el.classList.remove('active'));
+            t.classList.add('active');
+          });
+          thumbnailContainer.appendChild(t);
+        });
+
+        // Specs
+        specsContainer.innerHTML = '';
+        if (product.specs) {
+          Object.entries(product.specs).forEach(([k, v]) => {
+            const row = document.createElement('div');
+            row.className = 'spec-item';
+            row.innerHTML = `<span class="spec-label">${k}:</span><span>${v}</span>`;
+            specsContainer.appendChild(row);
+          });
+        }
+
+        // Get and display recommendations
+        const recommendations = await getGoogleRecommendations(productId);
+        if (recommendations.length) {
+          renderRecommendationList(detailRecommendationList, recommendations);
+        }
+      }
+
+      function showHomePage(){
+        homePage.style.display = 'block';
+        productDetail.classList.remove('active');
+        // Reset search filter when going back to home
+        handleSearch();
+      }
+
+      // Back & breadcrumb
+      document.getElementById('backBtn').addEventListener('click', showHomePage);
+      breadcrumbHome.addEventListener('click', (e) => { e.preventDefault(); showHomePage(); });
+
+      // Init
+      loadProducts();
+      
+      // Show some initial recommendations on page load
+      setTimeout(async () => {
+        const initialRecs = await getGoogleRecommendations('iphone15', 'home-page');
+        if (initialRecs.length) {
+          renderRecommendationList(recommendationList, initialRecs);
+          document.getElementById('recommendationSection').style.display = 'block';
+        }
+      }, 1500);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TechSeek - Product Comparison (Cleaner)</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    :root{ --accent:#7b5cff; --accent-2:#ff7a45; --bg:#f5f7fa; --card:#fff; --muted:#6b7280; }
+    *{box-sizing:border-box}
+    body{ margin:0; font-family:Inter, 'Segoe UI', Arial, sans-serif; background:linear-gradient(135deg,#f5f7fa 0%,#dfeaf6 100%); color:#1f2937; -webkit-font-smoothing:antialiased; }
+    header{ background:var(--accent-2); color:#fff; padding:14px 20px; display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:60; }
+    .brand{ font-weight:800; letter-spacing:4px; font-family:serif; cursor:pointer; font-size:1.15rem; color:#fff; }
+    .container{ max-width:1100px; margin:28px auto; background:var(--card); border-radius:14px; padding:22px; box-shadow:0 10px 30px rgba(15,23,42,0.06); }
+    h1{ text-align:center; color:#0b3a66; margin:0 0 12px 0; font-size:1.8rem; }
+
+    .tabs{ display:flex; justify-content:center; gap:10px; margin-bottom:14px; }
+    .tab{ background:#fff; border:2px solid transparent; padding:8px 18px; border-radius:10px; cursor:pointer; font-weight:700; color:var(--accent); box-shadow:0 2px 8px rgba(15,23,42,0.04); }
+    .tab.active{ background:linear-gradient(90deg,rgba(123,92,255,0.07),rgba(255,122,69,0.03)); border-color:var(--accent); transform:translateY(-2px); }
+
+    .compare-section{ border-radius:12px; padding:16px; background:linear-gradient(180deg,#fff,#fbfbff); border:2px solid rgba(123,92,255,0.06); }
+    .controls{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; align-items:center; }
+    select{ padding:10px 12px; min-width:220px; border-radius:10px; border:1px solid #e6eef8; background:#fbfdff; font-size:1rem; }
+    .btn{ padding:10px 14px; border-radius:10px; border:none; cursor:pointer; font-weight:700; }
+    .btn.primary{ background:linear-gradient(45deg,var(--accent),var(--accent-2)); color:#fff; box-shadow:0 8px 18px rgba(123,92,255,0.12); }
+    .btn.ghost{ background:transparent; border:2px solid #e6eef8; color:var(--muted); }
+    .swap{ width:44px; height:44px; border-radius:50%; background:#f1f5f9; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; border:1px solid #e6eef8 }
+
+    .comparison-container{ margin-top:18px; padding:14px; background:#f8fafc; border-radius:12px; box-shadow:0 6px 20px rgba(15,23,42,0.04); display:none; }
+    .header-cards{ display:flex; gap:18px; justify-content:center; align-items:center; flex-wrap:wrap; }
+    .card{ display:flex; gap:12px; align-items:center; background:#fff; padding:12px 14px; border-radius:10px; box-shadow:0 6px 16px rgba(2,6,23,0.04); }
+    .card img{ width:64px; height:64px; object-fit:cover; border-radius:8px; }f
+    .meta{ display:flex; flex-direction:column }
+    .name{ font-weight:800; color:#111827 }
+    .price{ color:var(--accent-2); font-weight:800 }
+
+    table{ width:100%; border-collapse:separate; border-spacing:0; margin-top:12px; overflow:hidden; border-radius:10px; }
+    th, td{ padding:12px 10px; text-align:center; border-bottom:1px solid #eef2f7; }
+    th{ background:var(--accent-2); color:#fff; font-weight:800 }
+    td:first-child{ background:#eef2ff; color:var(--accent); font-weight:700; text-align:left; padding-left:14px; width:220px }
+    td{ background:#fff; color:#111827; font-weight:600 }
+    .better{ background:#e6ffef; color:#047857; font-weight:800 }
+    .worse{ background:#fff2f0; color:#b91c1c }
+
+    .review-section{ display:flex; gap:16px; margin-top:14px; flex-wrap:wrap; }
+    .review{ flex:1; min-width:240px; background:#fff; padding:12px; border-radius:10px; box-shadow:0 6px 20px rgba(2,6,23,0.03); }
+    .review h3{ margin:0 0 8px 0 }
+    .pros, .cons{ margin:6px 0; }
+    .score{ font-size:1.05rem; font-weight:800; color:var(--accent) }
+
+    .modal-backdrop{ position:fixed; inset:0; background:rgba(0,0,0,0.6); display:none; align-items:center; justify-content:center; z-index:200; }
+    .modal{ width:min(900px,96%); background:#000; border-radius:10px; padding:8px; box-shadow:0 12px 60px rgba(0,0,0,0.6); }
+    .modal iframe{ width:100%; height:520px; border-radius:8px; display:block }
+
+    @media (max-width:900px){ td:first-child{ display:none } .card img{ width:56px;height:56px } .modal iframe{ height:360px } .review-section{ flex-direction:column } }
+
+    select:focus, button:focus { outline:3px solid rgba(123,92,255,0.12); outline-offset:2px }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" onclick="window.location.href='Home.html'">TECHSEEK</div>
+    <div style="margin-left:auto; color:#fff; font-weight:600;">Product Comparison</div>
+  </header>
+
+  <main class="container" role="main">
+    <h1><i class="fas fa-balance-scale"></i> Compare products — cleaner & smarter</h1>
+
+    <div class="tabs" role="tablist">
+      <button id="tabPhones" class="tab active" role="tab" aria-selected="true">Phones</button>
+      <button id="tabLaptops" class="tab" role="tab" aria-selected="false">Laptops</button>
+    </div>
+
+    <section class="compare-section" aria-labelledby="sectionTitle">
+      <div style="text-align:center; margin-bottom:8px;">
+        <h2 id="sectionTitle" style="margin:0;">Compare Phones</h2>
+        <p style="color:var(--muted); margin:6px 0 0 0;">Pick two products and click <strong>Compare</strong>. The automated detailed review shows strengths, weaknesses, and a per-spec explanation.</p>
+      </div>
+
+      <div class="controls">
+        <select id="product1" aria-label="Product 1"></select>
+        <button id="swapBtn" class="swap" title="Swap products">&#8646;</button>
+        <select id="product2" aria-label="Product 2"></select>
+        <button id="compareBtn" class="btn primary" disabled>Compare</button>
+        <button id="detailedReviewBtn" class="btn ghost" title="Generate detailed written review">Generate Detailed Review</button>
+      </div>
+
+      <div id="comparisonContainer" class="comparison-container" role="region" aria-live="polite">
+        <div class="header-cards" id="comparisonHeader"></div>
+
+        <table id="comparisonTable" role="table" aria-label="Comparison table"></table>
+
+        <div class="review-section">
+          <div class="review" id="detailedLeft" style="display:none">
+            <h3>Detailed review — <span id="leftName"></span></h3>
+            <div class="score">Overall score: <span id="leftScore">-</span></div>
+            <div class="pros"><strong>Pros:</strong><ul id="leftPros"></ul></div>
+            <div class="cons"><strong>Cons:</strong><ul id="leftCons"></ul></div>
+            <div class="explain"><strong>Per-spec analysis:</strong><div id="leftExplain"></div></div>
+            <div style="margin-top:10px;"><button id="watchLeft" class="btn ghost" data-for="left"><i class="fas fa-play-circle"></i> Watch Review</button></div>
+          </div>
+
+          <div class="review" id="detailedRight" style="display:none">
+            <h3>Detailed review — <span id="rightName"></span></h3>
+            <div class="score">Overall score: <span id="rightScore">-</span></div>
+            <div class="pros"><strong>Pros:</strong><ul id="rightPros"></ul></div>
+            <div class="cons"><strong>Cons:</strong><ul id="rightCons"></ul></div>
+            <div class="explain"><strong>Per-spec analysis:</strong><div id="rightExplain"></div></div>
+            <div style="margin-top:10px;"><button id="watchRight" class="btn ghost" data-for="right"><i class="fas fa-play-circle"></i> Watch Review</button></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" role="document">
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-bottom:6px;">
+        <button id="closeModal" class="btn ghost">Close</button>
+      </div>
+      <iframe id="videoFrame" src="" title="Product Review" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <script>
+    // Simplified product dataset (kept from original)
+    const products = [
+      { id:'iphone15', name:'iPhone 15 Pro', type:'Phone', price:999, videoId:'dQw4w9WgXcQ', image:'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=300&h=300&fit=crop', specs:{'Display':'6.1-inch Super Retina XDR','Chip':'A17 Pro','Storage':'128GB, 256GB, 512GB, 1TB','Camera':'48MP main','Battery':'Up to 23 hours video playback','Material':'Titanium'} },
+      { id:'samsung-galaxy', name:'Samsung Galaxy S24', type:'Phone', price:899, videoId:'M7lc1UVf-VE', image:'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=300&h=300&fit=crop', specs:{'Display':'6.2-inch Dynamic AMOLED 2X','Processor':'Snapdragon 8 Gen 3','RAM':'8GB','Storage':'128GB, 256GB','Camera':'50MP triple camera','Battery':'4000mAh'} },
+      { id:'pixel8', name:'Google Pixel 8', type:'Phone', price:699, videoId:'s7L2PVdrb_8', image:'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?w=300&h=300&fit=crop', specs:{'Display':'6.2-inch Actua display','Processor':'Google Tensor G3','RAM':'8GB','Storage':'128GB, 256GB','Camera':'50MP Octa PD wide camera','Battery':'4575mAh'} },
+      { id:'macbook-pro', name:'MacBook Pro 14-inch', type:'Laptop', price:1999, videoId:'dQw4w9WgXcQ', image:'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=300&h=300&fit=crop', specs:{'Display':'14.2-inch Liquid Retina XDR','Chip':'M3 Pro','Memory':'18GB','Storage':'512GB SSD','Battery':'Up to 18 hours','Weight':'3.5 pounds'} },
+      { id:'dell-xps', name:'Dell XPS 13', type:'Laptop', price:1299, videoId:'M7lc1UVf-VE', image:'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=300&h=300&fit=crop', specs:{'Display':'13.4-inch FHD+','Processor':'Intel Core i7-1360P','RAM':'16GB','Storage':'512GB PCIe SSD','Graphics':'Intel Iris Xe','Weight':'2.64 pounds'} },
+      { id:'thinkpad-x1', name:'ThinkPad X1 Carbon', type:'Laptop', price:1599, videoId:'s7L2PVdrb_8', image:'https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?w=300&h=300&fit=crop', specs:{'Display':'14-inch WUXGA IPS','Processor':'Intel Core i7-1365U','RAM':'16GB','Storage':'1TB PCIe SSD','Battery':'Up to 13 hours','Weight':'2.48 pounds'} }
+    ];
+
+    // DOM
+    const product1Select = document.getElementById('product1');
+    const product2Select = document.getElementById('product2');
+    const compareBtn = document.getElementById('compareBtn');
+    const swapBtn = document.getElementById('swapBtn');
+    const comparisonContainer = document.getElementById('comparisonContainer');
+    const comparisonHeader = document.getElementById('comparisonHeader');
+    const comparisonTable = document.getElementById('comparisonTable');
+    const detailedLeft = document.getElementById('detailedLeft');
+    const detailedRight = document.getElementById('detailedRight');
+    const leftName = document.getElementById('leftName');
+    const rightName = document.getElementById('rightName');
+    const leftPros = document.getElementById('leftPros');
+    const rightPros = document.getElementById('rightPros');
+    const leftCons = document.getElementById('leftCons');
+    const rightCons = document.getElementById('rightCons');
+    const leftExplain = document.getElementById('leftExplain');
+    const rightExplain = document.getElementById('rightExplain');
+    const leftScore = document.getElementById('leftScore');
+    const rightScore = document.getElementById('rightScore');
+    const detailedReviewBtn = document.getElementById('detailedReviewBtn');
+    const watchLeft = document.getElementById('watchLeft');
+    const watchRight = document.getElementById('watchRight');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const videoFrame = document.getElementById('videoFrame');
+    const closeModal = document.getElementById('closeModal');
+
+    let currentType = 'Phone';
+
+    // Populate selects (only name options)
+    function populateSelects(){
+      const filtered = products.filter(p => p.type === currentType);
+      const options = filtered.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+      product1Select.innerHTML = '<option value="">Select Product 1</option>' + options;
+      product2Select.innerHTML = '<option value="">Select Product 2</option>' + options;
+    }
+
+    // events
+    product1Select.addEventListener('change', checkCompareReady);
+    product2Select.addEventListener('change', checkCompareReady);
+    compareBtn.addEventListener('click', () => compareProducts(product1Select.value, product2Select.value));
+    swapBtn.addEventListener('click', () => { const tmp = product1Select.value; product1Select.value = product2Select.value; product2Select.value = tmp; checkCompareReady(); });
+    document.getElementById('tabPhones').addEventListener('click', ()=> switchType('Phone'));
+    document.getElementById('tabLaptops').addEventListener('click', ()=> switchType('Laptop'));
+
+    detailedReviewBtn.addEventListener('click', () => {
+      // if set, generate detailed reviews for currently selected products
+      const id1 = product1Select.value, id2 = product2Select.value;
+      if(!id1 || !id2 || id1===id2){ alert('Select two different products to generate the detailed review.'); return; }
+      compareProducts(id1,id2, true); // true -> also generate detailed textual review for both
+    });
+
+    window.quickCompare = function(a,b){ product1Select.value = a; product2Select.value = b; checkCompareReady(); compareProducts(a,b); }
+
+    function checkCompareReady(){ const v1 = product1Select.value, v2 = product2Select.value; const ready = (v1 && v2 && v1 !== v2); compareBtn.disabled = !ready; }
+
+    // Numeric extraction helper (step-by-step care taken)
+    function extractAllNumbers(str){ if(!str || typeof str !== 'string') return []; const raw = str.match(/[\d\.]+/g); if(!raw) return []; return raw.map(x => parseFloat(x)); }
+    function extractNumberForComparison(str){ if(!str) return NaN; const s = String(str).toLowerCase(); // mAh
+      const mAhMatch = s.match(/(\d{3,5})\s*m?a?h/); if(mAhMatch) return parseFloat(mAhMatch[1]);
+      const hoursMatch = s.match(/(\d{1,2}(?:\.\d+)?)\s*hours?/); if(hoursMatch) return parseFloat(hoursMatch[1]) * 1000;
+      const tbMatch = s.match(/(\d+)\s*tb/); if(tbMatch) return parseFloat(tbMatch[1]) * 1024;
+      const gbMatch = s.match(/(\d{1,4})\s*gb/); if(gbMatch) return parseFloat(gbMatch[1]);
+      const mpMatch = s.match(/(\d{1,3})\s*mp/); if(mpMatch) return parseFloat(mpMatch[1]);
+      const inMatch = s.match(/(\d{1,2}(?:\.\d+)?)\s*-?\s*inch/); if(inMatch) return parseFloat(inMatch[1]) * 10;
+      const lbMatch = s.match(/(\d{1,2}(?:\.\d+)?)\s*pounds?/); if(lbMatch) return -parseFloat(lbMatch[1]);
+      const anyNum = extractAllNumbers(s); return anyNum.length ? anyNum[0] : NaN;
+    }
+
+    // Core comparison + optional detailed dual-review
+    function compareProducts(id1,id2, generateDual=false){
+      if(!id1||!id2||id1===id2) return;
+      const p1 = products.find(p=>p.id===id1); const p2 = products.find(p=>p.id===id2); if(!p1||!p2) return;
+      comparisonContainer.style.display = 'block';
+
+      // header
+      comparisonHeader.innerHTML = `\n        <div class="card" aria-label="${p1.name}">\n          <img src="${p1.image}" alt="${p1.name}">\n          <div class="meta"><div class="name">${p1.name}</div><div class="price">$${p1.price}</div></div>\n        </div>\n        <div style="font-weight:800;color:var(--muted);">VS</div>\n        <div class="card" aria-label="${p2.name}">\n          <img src="${p2.image}" alt="${p2.name}">\n          <div class="meta"><div class="name">${p2.name}</div><div class="price">$${p2.price}</div></div>\n        </div>\n      `;
+
+      // build rows
+      let rows = '<tr><th>Feature</th><th>' + p1.name + '</th><th>' + p2.name + '</th></tr>';
+      const allSpecs = Array.from(new Set([...Object.keys(p1.specs), ...Object.keys(p2.specs)])).sort();
+
+      // scoring accumulators
+      let score1 = 0, score2 = 0; let perSpecNotes = [];
+
+      // price: lower is better but small factor
+      const priceDelta = Math.abs(p1.price - p2.price);
+      if(p1.price < p2.price) { score1 += 30; perSpecNotes.push(`${p1.name} is ${p2.price - p1.price}$ cheaper.`); }
+      else if(p2.price < p1.price) { score2 += 30; perSpecNotes.push(`${p2.name} is ${p1.price - p2.price}$ cheaper.`); }
+
+      allSpecs.forEach(spec => {
+        const s1 = p1.specs[spec] || '-'; const s2 = p2.specs[spec] || '-';
+        const v1 = extractNumberForComparison(String(s1)); const v2 = extractNumberForComparison(String(s2));
+        let class1 = '', class2 = '';
+
+        if(!isNaN(v1) && !isNaN(v2)){
+          // numeric comparison: larger is generally better (except weight which we negated)
+          const diff = v1 - v2;
+          if(Math.abs(diff) < 0.0001){ /* equal-ish */ }
+          else if(diff > 0){ class1='better'; class2='worse'; score1 += Math.abs(diff); perSpecNotes.push(`${spec}: ${p1.name} shows advantage (${s1} vs ${s2}).`); }
+          else{ class2='better'; class1='worse'; score2 += Math.abs(diff); perSpecNotes.push(`${spec}: ${p2.name} shows advantage (${s2} vs ${s1}).`); }
+        } else {
+          // non-numeric: heuristic based on richness of description
+          if(String(s1).length > String(s2).length + 6){ class1='better'; score1 += 6; perSpecNotes.push(`${spec}: ${p1.name} provides stronger spec details (${s1}).`); }
+          else if(String(s2).length > String(s1).length + 6){ class2='better'; score2 += 6; perSpecNotes.push(`${spec}: ${p2.name} provides stronger spec details (${s2}).`); }
+        }
+
+        rows += `<tr><td>${spec}</td><td class="${class1}">${s1}</td><td class="${class2}">${s2}</td></tr>`;
+      });
+
+      // normalize into 0-100 confidence-ish
+      const raw1 = score1, raw2 = score2; const total = Math.max(1, raw1 + raw2); const conf1 = Math.round((raw1/total)*100); const conf2 = Math.round((raw2/total)*100);
+      let winner = null; let confidence = 50; if(conf1>conf2){ winner = p1; confidence = conf1; } else if(conf2>conf1){ winner = p2; confidence = conf2 } else { winner = raw1>=raw2? p1 : p2; confidence = Math.max(55, Math.round(Math.max(conf1,conf2))); }
+
+      // place table
+      comparisonTable.innerHTML = rows;
+
+      // Generate a detailed dual review if requested
+      if(generateDual){
+        generateDualReview(p1,p2, {score1:raw1, score2:raw2, notes: perSpecNotes});
+      } else {
+        // if not generateDual, still show summary panels collapsed
+        detailedLeft.style.display = 'none'; detailedRight.style.display = 'none';
+      }
+
+      // scroll into view
+      setTimeout(()=> comparisonContainer.scrollIntoView({behavior:'smooth', block:'start'}), 90);
+    }
+
+    // Compose thorough human-readable review for both products
+    function generateDualReview(p1,p2, extras){
+      // compute per-spec strength lists
+      const allSpecs = Array.from(new Set([...Object.keys(p1.specs), ...Object.keys(p2.specs)])).sort();
+      const leftProsList = []; const leftConsList = []; const leftExplainLines = [];
+      const rightProsList = []; const rightConsList = []; const rightExplainLines = [];
+
+      allSpecs.forEach(spec => {
+        const s1 = p1.specs[spec] || '-'; const s2 = p2.specs[spec] || '-';
+        const v1 = extractNumberForComparison(String(s1)); const v2 = extractNumberForComparison(String(s2));
+        if(!isNaN(v1) && !isNaN(v2)){
+          if(Math.abs(v1 - v2) < 0.0001){ leftExplainLines.push(`<div><strong>${spec}:</strong> both are similar (${s1} / ${s2}).</div>`); rightExplainLines.push(`<div><strong>${spec}:</strong> both are similar (${s1} / ${s2}).</div>`); }
+          else if(v1 > v2){ leftProsList.push(spec); rightConsList.push(spec); leftExplainLines.push(`<div><strong>${spec}:</strong> ${p1.name} leads with ${s1} vs ${s2} — which typically means better ${spec.toLowerCase()}.</div>`); rightExplainLines.push(`<div><strong>${spec}:</strong> ${p2.name} trails with ${s2} vs ${s1}.</div>`); }
+          else{ rightProsList.push(spec); leftConsList.push(spec); rightExplainLines.push(`<div><strong>${spec}:</strong> ${p2.name} leads with ${s2} vs ${s1} — stronger ${spec.toLowerCase()}.</div>`); leftExplainLines.push(`<div><strong>${spec}:</strong> ${p1.name} trails with ${s1} vs ${s2}.</div>`); }
+        } else {
+          // string heuristic
+          if(String(s1).length > String(s2).length + 6){ leftProsList.push(spec); rightConsList.push(spec); leftExplainLines.push(`<div><strong>${spec}:</strong> ${p1.name} provides richer details (${s1}).</div>`); rightExplainLines.push(`<div><strong>${spec}:</strong> ${p2.name} provides less detail (${s2}).</div>`); }
+          else if(String(s2).length > String(s1).length + 6){ rightProsList.push(spec); leftConsList.push(spec); rightExplainLines.push(`<div><strong>${spec}:</strong> ${p2.name} provides richer details (${s2}).</div>`); leftExplainLines.push(`<div><strong>${spec}:</strong> ${p1.name} provides less detail (${s1}).</div>`); }
+          else { leftExplainLines.push(`<div><strong>${spec}:</strong> both specify similar info (${s1} / ${s2}).</div>`); rightExplainLines.push(`<div><strong>${spec}:</strong> both specify similar info (${s1} / ${s2}).</div>`); }
+        }
+      });
+
+      // price consideration
+      if(p1.price < p2.price){ leftProsList.push('Price'); rightConsList.push('Price'); leftExplainLines.unshift(`<div><strong>Price:</strong> ${p1.name} is cheaper at $${p1.price} vs $${p2.price} — better value if budget-conscious.</div>`); }
+      else if(p2.price < p1.price){ rightProsList.push('Price'); leftConsList.push('Price'); rightExplainLines.unshift(`<div><strong>Price:</strong> ${p2.name} is cheaper at $${p2.price} vs $${p1.price} — better value if budget-conscious.</div>`); }
+
+      // form overall scores from extras (raw accumulators)
+      const raw1 = extras.score1 || 1; const raw2 = extras.score2 || 1; const total = Math.max(1, raw1 + raw2); const overall1 = Math.round((raw1/total)*100); const overall2 = Math.round((raw2/total)*100);
+
+      // populate DOM
+      detailedLeft.style.display = 'block'; detailedRight.style.display = 'block';
+      leftName.textContent = p1.name; rightName.textContent = p2.name;
+      leftScore.textContent = overall1 + '%'; rightScore.textContent = overall2 + '%';
+
+      leftPros.innerHTML = leftProsList.length ? leftProsList.map(x=>`<li>${x}</li>`).join('') : '<li>Well-balanced performance or design</li>';
+      rightPros.innerHTML = rightProsList.length ? rightProsList.map(x=>`<li>${x}</li>`).join('') : '<li>Well-balanced performance or design</li>';
+
+      leftCons.innerHTML = leftConsList.length ? leftConsList.map(x=>`<li>${x}</li>`).join('') : '<li>Few weaknesses compared to rival</li>';
+      rightCons.innerHTML = rightConsList.length ? rightConsList.map(x=>`<li>${x}</li>`).join('') : '<li>Few weaknesses compared to rival</li>';
+
+      leftExplain.innerHTML = leftExplainLines.join('\n'); rightExplain.innerHTML = rightExplainLines.join('\n');
+
+      // attach video ids to watch buttons
+      watchLeft.dataset.video = p1.videoId || '';
+      watchRight.dataset.video = p2.videoId || '';
+
+      // scroll to reviews
+      setTimeout(()=> detailedLeft.scrollIntoView({behavior:'smooth', block:'center'}), 120);
+    }
+
+    // Modal
+    function openVideo(videoId){ if(!videoId){ alert('No review video available.'); return; } videoFrame.src = `https://www.youtube.com/embed/${videoId}?rel=0`; modalBackdrop.style.display = 'flex'; modalBackdrop.setAttribute('aria-hidden','false'); }
+    function closeVideo(){ videoFrame.src = ''; modalBackdrop.style.display = 'none'; modalBackdrop.setAttribute('aria-hidden','true'); }
+    watchLeft.addEventListener('click', ()=> openVideo(watchLeft.dataset.video));
+    watchRight.addEventListener('click', ()=> openVideo(watchRight.dataset.video));
+    closeModal.addEventListener('click', closeVideo);
+    modalBackdrop.addEventListener('click', (e)=> { if(e.target === modalBackdrop) closeVideo(); });
+
+    // Switch type
+    function switchType(type){ currentType = type; document.getElementById('tabPhones').classList.toggle('active', type==='Phone'); document.getElementById('tabLaptops').classList.toggle('active', type==='Laptop'); document.getElementById('tabPhones').setAttribute('aria-selected', String(type==='Phone')); document.getElementById('tabLaptops').setAttribute('aria-selected', String(type==='Laptop')); document.getElementById('sectionTitle').textContent = type==='Phone' ? 'Compare Phones' : 'Compare Laptops'; comparisonContainer.style.display = 'none'; currentType = type; populateSelects(); checkCompareReady(); }
+
+    // init
+    (function init(){ switchType('Phone'); watchLeft.style.display='inline-block'; watchRight.style.display='inline-block'; detailedLeft.style.display='none'; detailedRight.style.display='none'; })();
+
+    // expose for debugging
+    window._techseek = { products, compareProducts };
+  </script>
+</body>
+</html>
